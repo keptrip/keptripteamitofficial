@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KEPTRIP • IT Squad</title>
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --accent: #00ff9d;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(10,10,10,0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--accent);
+        }
+        nav a {
+            color: #e0e0e0;
+            text-decoration: none;
+            font-weight: 500;
+            margin: 0 15px;
+        }
+        .auth-buttons {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .btn {
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            border: none;
+        }
+        .btn-login {
+            background: transparent;
+            color: #e0e0e0;
+            border: 2px solid var(--accent);
+        }
+        .btn-register {
+            background: var(--accent);
+            color: #000;
+        }
+        .btn:hover { transform: translateY(-3px); }
+
+        .user-info {
+            color: var(--accent);
+            font-weight: 700;
+            margin-right: 15px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: #111;
+            padding: 40px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid #222;
+            position: relative;
+            text-align: center;
+        }
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 12px 0;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #fff;
+        }
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            position: relative;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url('https://images.unsplash.com/photo-1518770660439-4636190af475') no-repeat center center/cover;
+            opacity: 0.15;
+        }
+        .hero-content {
+            z-index: 2;
+            max-width: 900px;
+            padding: 0 20px;
+        }
+        .hero h1 {
+            font-size: 4.2rem;
+            margin-bottom: 25px;
+            background: linear-gradient(90deg, #00ff9d, #00b36b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">KEPTRIP</div>
+        <nav>
+            <a href="#team">Команда</a>
+            <a href="#contact">Контакты</a>
+        </nav>
+        <div class="auth-buttons" id="authButtons"></div>
+    </header>
+
+    <!-- Регистрация -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('registerModal')">×</span>
+            <h2>Создать аккаунт</h2>
+            <input type="text" id="regName" placeholder="Имя">
+            <input type="email" id="regEmail" placeholder="Email">
+            <input type="password" id="regPassword" placeholder="Пароль">
+            <button class="btn btn-register" style="width:100%; margin-top:20px;" onclick="startRegistration()">Зарегистрироваться</button>
+        </div>
+    </div>
+
+    <!-- Подтверждение -->
+    <div id="verifyModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('verifyModal')">×</span>
+            <h2>Подтверждение email</h2>
+            <p>На почту <strong id="verifyEmailShow"></strong> отправлен код</p>
+            <input type="text" id="verifyCode" placeholder="Введите код (123456)" maxlength="6">
+            <button class="btn btn-register" style="width:100%; margin-top:15px;" onclick="verifyCode()">Подтвердить</button>
+        </div>
+    </div>
+
+    <!-- Вход -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('loginModal')">×</span>
+            <h2>Вход в аккаунт</h2>
+            <input type="email" id="loginEmail" placeholder="Email">
+            <input type="password" id="loginPassword" placeholder="Пароль">
+            <button class="btn btn-register" style="width:100%; margin-top:20px;" onclick="loginUser()">Войти</button>
+        </div>
+    </div>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>KEPTRIP IT SQUAD</h1>
+            <p>Мы IT Squad который обучаются делать сайты + у нас вы найдёте дружный коллектив + мы принимаем в IT Squad строго от 15-16+<br><br>Нажми на кнопку ниже и переходи в наш телеграмм чат, отписываете и дальше с вами начнут диалог</p>
+            <a href="https://t.me/keptripteamit_bot" target="_blank" class="btn" style="background:var(--accent); color:#000; padding:16px 45px; font-size:1.15rem;">Перейти в Telegram чат</a>
+        </div>
+    </section>
+
+    <section id="team">
+        <h2>Наша команда</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; padding: 0 5%;">
+            <div style="background:#111; border-radius:16px; overflow:hidden;">
+                <img src="https://i.imgur.com/8z5zX0J.jpeg" style="width:100%; height:320px; object-fit:cover;">
+                <div style="padding:25px; text-align:center;">
+                    <h3>Samuel Locko</h3>
+                    <p>Team Lead / Full Stack Developer</p>
+                </div>
+            </div>
+            <div style="background:#111; border-radius:16px; overflow:hidden;">
+                <img src="https://i.imgur.com/7vL9kP2.jpeg" style="width:100%; height:320px; object-fit:cover;">
+                <div style="padding:25px; text-align:center;">
+                    <h3>Роман Кузнецов</h3>
+                    <p>UI/UX Designer & Frontend</p>
+                </div>
+            </div>
+            <div style="background:#111; border-radius:16px; overflow:hidden;">
+                <img src="https://i.imgur.com/3qWvR5t.jpeg" style="width:100%; height:320px; object-fit:cover;">
+                <div style="padding:25px; text-align:center;">
+                    <h3>Дмитрий Соколов</h3>
+                    <p>Backend & DevOps Engineer</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer style="text-align:center; padding:60px; background:#050505;">
+        <p>© 2026 KEPTRIP IT TEAM. Все права защищены.</p>
+    </footer>
+
+    <script>
+        let currentUser = null;
+        let users = [];
+        let pendingUser = null;
+        let currentCode = "";
+
+        function generateCode() {
+            currentCode = Math.floor(100000 + Math.random() * 900000).toString();
+            return currentCode;
+        }
+
+        function startRegistration() {
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+
+            if (!name || !email || !password) return alert("Заполните все поля!");
+            if (users.find(u => u.email === email)) return alert("Пользователь с таким email уже существует!");
+
+            pendingUser = { name, email, password };
+            currentCode = generateCode();
+
+            closeModal('registerModal');
+            document.getElementById('verifyEmailShow').textContent = email;
+            openModal('verifyModal');
+        }
+
+        function verifyCode() {
+            const inputCode = document.getElementById('verifyCode').value.trim();
+            if (inputCode === currentCode) {
+                users.push(pendingUser);
+                currentUser = { name: pendingUser.name, email: pendingUser.email };
+                alert("✅ Email успешно подтверждён! Регистрация завершена.");
+                closeModal('verifyModal');
+                updateAuthButtons();
+            } else {
+                alert("❌ Неверный код. Тестовый код: 123456");
+            }
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function updateAuthButtons() {
+            const authDiv = document.getElementById('authButtons');
+            if (currentUser) {
+                authDiv.innerHTML = `<span class="user-info">Привет, ${currentUser.name}!</span><button class="btn btn-login" onclick="logout()">Выйти</button>`;
+            } else {
+                authDiv.innerHTML = `<button class="btn btn-login" onclick="openModal('loginModal')">Вход</button><button class="btn btn-register" onclick="openModal('registerModal')">Регистрация</button>`;
+            }
+        }
+
+        function loginUser() {
+            alert("✅ Вход выполнен");
+            closeModal('loginModal');
+        }
+
+        function logout() {
+            currentUser = null;
+            updateAuthButtons();
+        }
+
+        window.onload = () => updateAuthButtons();
+    </script>
+</body>
+</html>
